@@ -1,6 +1,8 @@
 extends layout
 
 block content
-  h1.text-danger= title
-  p.lead.text-center= message
-  a(href='/') Go Back Home
+  h1= title
+  h2= message
+  if error
+    h3 Error Details:
+    pre #{error.stack}

@@ -1,0 +1,153 @@
+extends layout
+
+block content
+  .container-fluid.py-4
+    // Header Section
+    .row.mb-4
+      .col-12
+        .d-flex.justify-content-between.align-items-center.flex-wrap
+          div
+            h1.display-6.mb-1 Project Management
+            p.text-muted Manage and track volunteer projects
+          .d-flex.gap-2.mt-2.mt-md-0
+            a.btn.btn-primary.btn-lg(href='/projects/new')
+              i.bi.bi-plus-circle.me-2
+              | Create Project
+            form(action='/projects/auto-assign', method='post', style='display:inline')
+              button.btn.btn-success.btn-lg(type='submit')
+                i.bi.bi-people-fill.me-2
+                | Auto-Assign
+
+    // Projects Grid
+    if projects && projects.length
+      .row.g-4
+        each p in projects
+          .col-12.col-lg-6.col-xl-4
+            .card.shadow-sm.h-100.border-0
+              // Card Header with Priority Badge
+              .card-header.d-flex.justify-content-between.align-items-center.border-0.bg-light
+                h5.mb-0.fw-bold #{p.title}
+                .d-flex.gap-2
+                  a.btn.btn-sm.btn-outline-secondary(href='/projects/' + p._id + '/edit')
+                    i.bi.bi-pencil-fill.me-1
+                    | Edit
+                  form(action='/projects/' + p._id + '/delete', method='post')
+                    button.btn.btn-sm.btn-outline-danger(type='submit')
+                      i.bi.bi-trash-fill.me-1
+                      | Delete
+                if p.priority === 'high'
+                  span.badge.bg-danger.fs-6 High Priority
+                else if p.priority === 'medium'
+                  span.badge.bg-warning.text-dark.fs-6 Medium
+                else
+                  span.badge.bg-secondary.fs-6 Low
+
+              .card-body
+                // Description
+                if p.description
+                  p.text-muted.mb-3 #{p.description}
+
+                // Status Badge
+                .mb-3
+                  if p.status === 'active'
+                    span.badge.bg-success.px-3.py-2
+                      i.bi.bi-check-circle.me-1
+                      | Active
+                  else if p.status === 'planning'
+                    span.badge.bg-info.text-dark.px-3.py-2
+                      i.bi.bi-hourglass-split.me-1
+                      | Planning
+                  else
+                    span.badge.bg-dark.px-3.py-2
+                      i.bi.bi-check-all.me-1
+                      | Completed
+
+                hr
+
+                // Staffing Info
+                .mb-3
+                  .d-flex.justify-content-between.align-items-center.mb-2
+                    small.text-uppercase.fw-bold.text-muted Staffing Status
+                    if p.remaining > 0
+                      span.badge.bg-warning.text-dark Need #{p.remaining} more
+                    else
+                      span.badge.bg-success Fully Staffed
+                  .progress(style='height: 25px')
+                    - var percentage = Math.round((p.assignedCount / p.volunteersNeeded) * 100)
+                    .progress-bar.bg-success(role='progressbar', style='width: ' + percentage + '%', aria-valuenow=p.assignedCount, aria-valuemin='0', aria-valuemax=p.volunteersNeeded) #{p.assignedCount} / #{p.volunteersNeeded}
+
+                // Required Skills
+                if p.requiredSkills && p.requiredSkills.length
+                  .mb-3
+                    small.text-uppercase.fw-bold.text-muted.d-block.mb-2 Required Skills
+                    .d-flex.flex-wrap.gap-2
+                      each skill in p.requiredSkills
+                        span.badge.bg-primary.text-white.px-2.py-1
+                          i.bi.bi-star.me-1
+                          | #{skill}
+                else
+                  .mb-3
+                    small.text-muted.fst-italic No specific skills required
+
+                // Assigned Volunteers
+                if p.assignedCount > 0
+                  .mb-3
+                    small.text-uppercase.fw-bold.text-muted.d-block.mb-2 Team Members
+                    .list-group.list-group-flush
+                      each vol in p.volunteers
+                        .list-group-item.d-flex.justify-content-between.align-items-center.px-0.py-1.border-0
+                          .d-flex.align-items-center
+                            i.bi.bi-person-fill.text-primary.me-2
+                            | #{vol.name}
+                          form(action='/projects/' + p._id + '/remove-volunteer', method='post')
+                            input(type='hidden', name='volunteerId', value=vol._id)
+                            button.btn.btn-sm.btn-outline-danger(type='submit') Remove
+                else
+                  .mb-3
+                    small.text-muted.fst-italic No volunteers assigned yet
+
+                // Manual add volunteer form (shows only available volunteers)
+                .mb-3
+                  small.text-uppercase.fw-bold.text-muted.d-block.mb-2 Add Volunteer
+                  form.d-flex.g-2(action='/projects/' + p._id + '/add-volunteer', method='post')
+                    select.form-select.form-select-sm(name='volunteerId')
+                      option(value='') Select available volunteer
+                      //- server should inject `availableVolunteers` in render context
+                      each av in availableVolunteers
+                        option(value=av._id) #{av.name} - #{av.skills && av.skills.join(', ')}
+                    button.btn.btn-sm.btn-primary.ms-2(type='submit') Add
+
+                hr
+
+                // Metrics
+                .row.text-center.g-2
+                  .col-6
+                    .bg-light.rounded.p-2
+                      .h4.mb-0.text-primary #{p.hoursWorked || 0}
+                      small.text-muted Hours
+                  .col-6
+                    .bg-light.rounded.p-2
+                      .h4.mb-0.text-success #{p.peopleHelped || 0}
+                      small.text-muted People Helped
+
+                // Timeline
+                if p.startDate || p.endDate
+                  hr
+                  .small.text-muted
+                    if p.startDate
+                      div
+                        i.bi.bi-calendar-check.me-1
+                        span Start: 
+                        span= new Date(p.startDate).toLocaleDateString()
+                    if p.endDate
+                      div
+                        i.bi.bi-calendar-x.me-1
+                        span End: 
+                        span= new Date(p.endDate).toLocaleDateString()
+    else
+      .row
+        .col-12
+          .alert.alert-info.text-center.py-5
+            i.bi.bi-info-circle.fs-1.d-block.mb-3
+            h4 No Projects Available
+            p.mb-0 Get started by creating your first project!

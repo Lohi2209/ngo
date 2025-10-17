@@ -1,8 +1,44 @@
 extends layout
 
 block content
-  section.section
-    h1.section-title Impact Reports
-    .card
-      h2 Project Outcomes
-      p Track and measure the difference we're making together
+  .container.mt-5
+    h1.mb-4 Impact Dashboard
+    
+    .row
+      .col-md-4.mb-4
+        .card.bg-primary.text-white
+          .card-body
+            h5.card-title Total Volunteers
+            h2.display-4#totalVolunteers= volunteersCount || 0
+      
+      .col-md-4.mb-4
+        .card.bg-success.text-white
+          .card-body
+            h5.card-title People Helped
+            h2.display-4#peopleHelped= totalPeopleHelped || 0
+      
+      .col-md-4.mb-4
+        .card.bg-info.text-white
+          .card-body
+            h5.card-title Hours Contributed
+            h2.display-4#hoursLogged= totalHours || 0
+    
+    .row.mt-4
+      .col-12
+        .card
+          .card-header
+            h3 Recent Impact Stories
+          .card-body
+            if tasks && tasks.length
+              each task in tasks
+                if task.status === 'Completed'
+                  .impact-story.mb-4
+                    h4= task.title
+                    p.text-muted Completed by #{task.assignedTo ? task.assignedTo.name : 'Unknown'}
+                    if task.impactComments
+                      p= task.impactComments
+                    .impact-metrics
+                      small.text-muted People helped: #{task.peopleHelped || 0} | 
+                      small.text-muted Resources distributed: #{task.resourcesDistributed || 0}
+            else
+              p No completed tasks to show.

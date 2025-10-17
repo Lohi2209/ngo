@@ -1,0 +1,66 @@
+extends layout
+
+block content
+  .container.mt-5
+    .row.justify-content-center
+      .col-12.col-md-8.col-lg-6
+        if error
+          .alert.alert-danger.mb-4= error
+        
+        .card.shadow-sm
+          .card-header.bg-light
+            h2.h4.mb-0= title
+          .card-body
+            form(action="/volunteers", method="POST")
+              .mb-4
+                label.form-label(for="name") Name
+                input#name.form-control(
+                  type="text", 
+                  name="name", 
+                  required,
+                  value=data ? data.name : '',
+                  placeholder="Enter your full name"
+                )
+              
+              .mb-4
+                label.form-label(for="email") Email
+                input#email.form-control(
+                  type="email", 
+                  name="email", 
+                  required,
+                  value=data ? data.email : '',
+                  placeholder="Enter your email"
+                )
+              
+              .mb-4
+                label.form-label(for="phone") Phone
+                input#phone.form-control(
+                  type="tel", 
+                  name="phone",
+                  value=data ? data.phone : '',
+                  placeholder="Enter your phone number"
+                )
+              
+              .mb-4
+                label.form-label(for="skills") Skills (comma separated)
+                input#skills.form-control(
+                  type="text", 
+                  name="skills",
+                  value=data ? data.skills : '',
+                  placeholder="e.g., teaching, coding, marketing"
+                )
+              
+              .mb-4
+                label.form-label(for="availability") Availability
+                select#availability.form-control(
+                  name="availability", 
+                  required
+                )
+                  option(value="") Select availability...
+                  option(value="weekdays" selected=data && data.availability === 'weekdays') Weekdays
+                  option(value="weekends" selected=data && data.availability === 'weekends') Weekends
+                  option(value="both" selected=data && data.availability === 'both') Both
+              
+              .d-grid.gap-3
+                button.btn.btn-primary(type="submit") Register
+                a.btn.btn-secondary(href="/volunteers") Cancel

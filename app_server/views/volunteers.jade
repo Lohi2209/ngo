@@ -1,15 +1,58 @@
 extends layout
 
 block content
-  section.section
-    h1.section-title Volunteer Management
-    .grid
-      .card
-        h2 Recruit
-        p Find and attract new volunteers
-      .card
-        h2 Onboard
-        p Train and integrate volunteers
-      .card
-        h2 Assign
-        p Match volunteers with projects
+  h1= title
+  p= message
+  
+  a.btn.btn-primary(href="/volunteers/new") Add New Volunteer
+  
+  if volunteers && volunteers.length
+    table.table.mt-4
+      thead
+        tr
+          th Name
+          th Email
+          th Phone
+          th Skills
+          th Availability
+          th Actions
+      tbody
+        each volunteer in volunteers
+          tr
+            td= volunteer.name
+            td= volunteer.email
+            td= volunteer.phone
+            td= volunteer.skills ? volunteer.skills.join(', ') : ''
+            td= volunteer.availability
+            td
+              a.btn.btn-sm.btn-info.me-2(href="/volunteers/" + volunteer._id + "/edit") Edit
+              form(method="POST", action="/volunteers/" + volunteer._id + "/delete", style="display: inline")
+                button.btn.btn-sm.btn-danger(type="submit") Delete
+  else
+    p.mt-4 No volunteers registered yet.
+
+  form(action="/volunteers", method="POST")
+    div.form-group
+      label(for="name") Name:
+      input(type="text", name="name", required)
+    
+    div.form-group
+      label(for="email") Email:
+      input(type="email", name="email", required)
+    
+    div.form-group
+      label(for="phone") Phone:
+      input(type="tel", name="phone")
+    
+    div.form-group
+      label(for="skills") Skills:
+      input(type="text", name="skills")
+    
+    div.form-group
+      label(for="availability") Availability:
+      select(name="availability")
+        option(value="weekdays") Weekdays
+        option(value="weekends") Weekends
+        option(value="both") Both
+    
+    button(type="submit") Register

@@ -1,0 +1,44 @@
+extends layout
+
+block content
+  .py-4
+    .d-flex.justify-content-between.align-items-center.mb-3
+      h1.mb-0 Tasks
+      a.btn.btn-secondary(href='/volunteers') Back to Volunteers
+
+    if tasks && tasks.length
+      table.table.table-striped.table-hover
+        thead
+          tr
+            th Title
+            th Assigned To
+            th Status
+            th Start Date
+            th Due Date
+            th Hours
+            th People Helped
+            th Actions
+        tbody
+          each task in tasks
+            tr
+              td #{task.title}
+              td #{task.assignedTo && task.assignedTo.name ? task.assignedTo.name : 'Unassigned'}
+              td
+                span.badge(class=task.status === 'Completed' ? 'bg-success' : task.status === 'In-Progress' ? 'bg-warning text-dark' : 'bg-secondary') #{task.status}
+              td #{task.startDate ? new Date(task.startDate).toLocaleDateString() : '-'}
+              td #{task.dueDate ? new Date(task.dueDate).toLocaleDateString() : '-'}
+              td #{typeof task.hoursContributed === 'number' ? task.hoursContributed : 0}
+              td #{typeof task.peopleHelped === 'number' ? task.peopleHelped : 0}
+              td
+                if task.status !== 'Completed'
+                  // Complete form (inline)
+                  form(action='/tasks/' + task._id + '/complete', method='post', class='d-flex gap-2 align-items-center')
+                    input.form-control.form-control-sm(type='number', name='hoursContributed', min='0', step='0.5', placeholder='Hours', style='width:90px')
+                    input.form-control.form-control-sm(type='number', name='peopleHelped', min='0', step='1', placeholder='People', style='width:90px')
+                    input.form-control.form-control-sm(type='number', name='resourcesDistributed', min='0', step='1', placeholder='Resources', style='width:110px')
+                    input.form-control.form-control-sm(type='text', name='impactComments', placeholder='Comments', style='width:180px')
+                    button.btn.btn-sm.btn-primary(type='submit') Mark Completed
+                else
+                  span.text-muted Completed on #{task.completedOn ? new Date(task.completedOn).toLocaleDateString() : '-'}
+    else
+      .alert.alert-info No tasks found.
