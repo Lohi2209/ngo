@@ -2,21 +2,23 @@ extends layout
 
 block content
   .container-fluid.py-4
-    // Header Section
+    // Header Section with Action Buttons
     .row.mb-4
       .col-12
-        .d-flex.justify-content-between.align-items-center.flex-wrap
-          div
-            h1.display-6.mb-1 Project Management
-            p.text-muted Manage and track volunteer projects
-          .d-flex.gap-2.mt-2.mt-md-0
-            a.btn.btn-primary.btn-lg(href='/projects/new')
-              i.bi.bi-plus-circle.me-2
-              | Create Project
-            form(action='/projects/auto-assign', method='post', style='display:inline')
-              button.btn.btn-success.btn-lg(type='submit')
-                i.bi.bi-people-fill.me-2
-                | Auto-Assign
+        .card.shadow-sm.border-0.bg-light(style='position: relative; z-index: 100;')
+          .card-body
+            .d-flex.justify-content-between.align-items-center.flex-wrap.gap-3
+              div
+                h1.display-6.mb-1.fw-bold Project Management
+                p.text-muted.mb-0 Manage and track volunteer projects
+              .d-flex.gap-3.align-items-center.flex-wrap
+                a.btn.btn-primary.btn-lg.shadow-sm(href='/projects/new', style='pointer-events: auto; cursor: pointer; z-index: 101;')
+                  i.bi.bi-plus-circle.me-2
+                  span Create Project
+                form.m-0(action='/projects/auto-assign', method='post', style='pointer-events: auto;')
+                  button.btn.btn-success.btn-lg.shadow-sm(type='submit', style='pointer-events: auto; cursor: pointer; z-index: 101;')
+                    i.bi.bi-people-fill.me-2
+                    span Auto-Assign Volunteers
 
     // Projects Grid
     if projects && projects.length

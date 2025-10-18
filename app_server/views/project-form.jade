@@ -4,11 +4,12 @@ block content
   .container.py-4
     .row.justify-content-center
       .col-12.col-lg-8
-        h1.mb-3 Create Project
+        h1.mb-3= title || 'Create Project'
         if error
           .alert.alert-danger #{error}
         
-        form(action='/projects', method='post')
+        - var formAction = data._id ? '/projects/' + data._id : '/projects'
+        form(action=formAction, method='post')
           .card
             .card-body
               .row.g-3
@@ -43,5 +44,6 @@ block content
                   label.form-label(for='endDate') End Date
                   input.form-control#endDate(type='date', name='endDate', value=(data.endDate||''))
             .card-footer.bg-white
-              button.btn.btn-primary(type='submit') Create Project
+              - var buttonText = data._id ? 'Update Project' : 'Create Project'
+              button.btn.btn-primary(type='submit')= buttonText
               a.btn.btn-secondary.ms-2(href='/projects') Cancel

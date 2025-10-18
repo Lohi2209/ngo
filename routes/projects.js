@@ -74,6 +74,7 @@ router.post('/', async (req, res, next) => {
     const { title, description, status, requiredSkills, volunteersNeeded, priority, startDate, endDate } = req.body;
     
     if (!title || !volunteersNeeded || volunteersNeeded < 1) {
+      console.log('[POST] /projects validation failed');
       return res.render('project-form', {
         title: 'Create Project',
         error: 'Title and Volunteers Needed (>=1) are required.',
@@ -95,7 +96,7 @@ router.post('/', async (req, res, next) => {
     console.log('[POST] /projects created:', proj._id);
     res.redirect('/projects');
   } catch (err) {
-    console.error('Create project failed: %s', err && err.message);
+    console.error('[POST] /projects error:', err && err.message);
     res.render('project-form', {
       title: 'Create Project',
       error: err.message,
@@ -242,7 +243,21 @@ router.get('/:id/edit', async (req, res, next) => {
   try {
     const proj = await Project.findById(req.params.id).populate('volunteers');
     if (!proj) return res.status(404).render('error', { title: 'Not Found', message: 'Project not found' });
-    res.render('project-form', { title: 'Edit Project', data: proj, error: null });
+    
+    // Format dates for HTML date inputs (YYYY-MM-DD)
+    const data = {
+      _id: proj._id,
+      title: proj.title,
+      description: proj.description,
+      status: proj.status,
+      requiredSkills: (proj.requiredSkills || []).join(', '),
+      volunteersNeeded: proj.volunteersNeeded,
+      priority: proj.priority,
+      startDate: proj.startDate ? new Date(proj.startDate).toISOString().split('T')[0] : '',
+      endDate: proj.endDate ? new Date(proj.endDate).toISOString().split('T')[0] : ''
+    };
+    
+    res.render('project-form', { title: 'Edit Project', data, error: null });
   } catch (err) {
     next(err);
   }
